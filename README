@@ -1,0 +1,66 @@
+==================================================================
+welcome to the Password Generator by Babus.
+This script creates a high-entropy password
+=================================================================
+
+The program can be run as follows:
+
+1) ./pasgen.sh --help
+	prints this page
+
+2)./pasgen.sh [--demo] [LENGTH]
+	LENGTH: An Integer that specifies the length of the password. If no value is given, the default value is set at 12. The program expectes
+	an integer number in the range [8-32]. In any other case, an error message is printed and the script terminates (exit code:2).
+
+	--demo: This mode walks the user through an execution so that he can see every stage of the password production.
+
+	Below, you can see all the valid and examples of invalid runs:
+
+	Valid runs:
+		./pasgen.sh
+		./pasgen --help
+		./pasgen --demo
+		./pasgen --demo LENGTH
+		./pasge.sh LENGTH
+	
+	Invalid runs:
+		./pasgen.sh --qwert
+		./pasgen.sh --help 50
+		./pasge.sh --help --demo
+		./pasgen.sh --demo --help
+		./pasgen.sh 50 --demo
+		./pasgen 15,4
+		./pasgen 7
+
+Under the hood:
+
+Byte-Reading Mechanism:
+	Byte from /dev/urandom --> translation into an unsigned integer  using "od" (x) --> (x MODULO pool_size) gives a position 
+	into the pool of characters (y) --> The Initially read byte is mapped into the character inside pool[y].
+
+Unbiased Sampling:
+Since x is a byte, it is translated as an unsigned int [0,255]. This means that by doing (x MOD pool_size) some numbers in the range [0,pool-size-1]
+will appear more times. By rejecting any x above a specific limit, which is defined by find_limit(), we make sure that every character in the pool has
+equal chances of appearing.
+
+Force-placement:
+To make sure that the password contains at least one capital letter, one lowercase letter, a number and a symbol, we map the first 4 bytes in the above
+mentioned categories respectively, by limiting the available pool size.
+
+Avoiding Predictability:
+To avoid a predefined pattern on the first 4 characters of the password, after reading the correct amount of proper bytes the password is shuffled
+using the Fisher-Yates algorithm.
+
+Entropy: 
+Higher entropy means breaking the password gets more difficult. The entropy of the generated password is computed using:
+ENTROPY=LENGTH*LN(S), where LENGTH is the length of the password and S is the pool size.
+
+Copy-to-clipboard:
+After the password is successfully generated the script tries to copy it to the clipboard. Firstly, it tries so using "wl-copy".
+If this fails, it tries by using xclip. If this fails as well, a warning message is printed to stderr.
+Whether the copy succeeds or not, the password is printed to stdout.
+
+
+
+For more information, contact me: panosx9797@gmail.com
+===================================================================================================
